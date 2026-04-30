@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "redhat.java",
+        "vscjava.extension-pack-for-java",
+        "vscjava.vscode-maven",
+        "vscjava.vscode-gradle"
+    ]
+}

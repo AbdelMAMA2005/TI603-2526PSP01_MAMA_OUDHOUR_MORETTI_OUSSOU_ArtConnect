@@ -1,0 +1,21 @@
+{
+    "maven.executable.path": "${workspaceFolder}/apache-maven-3.9.14-bin/apache-maven-3.9.14/bin/mvn.cmd",
+    "maven.terminal.customEnv": [
+        {
+            "environmentVariable": "MAVEN_HOME",
+            "value": "${workspaceFolder}/apache-maven-3.9.14-bin/apache-maven-3.9.14"
+        }
+    ],
+    "java.home": "",
+    "[java]": {
+        "editor.defaultFormatter": "redhat.java",
+        "editor.formatOnSave": true
+    },
+    "terminal.integrated.profiles.windows": {
+        "PowerShell": {
+            "source": "PowerShell",
+            "args": ["-NoExit", "-Command", "& {. '${workspaceFolder}\\.vscode\\profile.ps1'}"]
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "PowerShell"
+}
