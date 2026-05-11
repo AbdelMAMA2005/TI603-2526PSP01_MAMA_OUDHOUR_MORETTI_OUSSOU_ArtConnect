@@ -43,4 +43,31 @@ public class JdbcGalleryService implements GalleryService {
                 .filter(e -> e.getGallery() != null && e.getGallery().getName().equals(gallery.getName()))
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public void saveGallery(Gallery gallery) {
+        galleryDao.save(gallery);
+    }
+
+    @Override
+    public void updateGallery(Gallery gallery) {
+        galleryDao.update(gallery);
+    }
+
+    @Override
+    public void deleteGallery(String name) {
+        galleryDao.delete(name);
+    }
+
+    @Override
+    public List<Gallery> searchGalleries(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllGalleries();
+        }
+        String lowerQuery = query.toLowerCase();
+        return getAllGalleries().stream()
+                .filter(g -> g.getName().toLowerCase().contains(lowerQuery) ||
+                             g.getAddress().toLowerCase().contains(lowerQuery))
+                .collect(Collectors.toList());
+    }
 }

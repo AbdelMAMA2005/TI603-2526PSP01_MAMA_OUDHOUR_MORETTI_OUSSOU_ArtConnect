@@ -70,6 +70,56 @@ public class JdbcGalleryDao implements GalleryDao {
         return galleries;
     }
 
+    @Override
+    public void save(Gallery gallery) {
+        String query = "INSERT INTO Gallery (name, localisation, rating) VALUES (?, ?, ?)";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, gallery.getName());
+            pstmt.setString(2, gallery.getAddress());
+            pstmt.setDouble(3, gallery.getRating());
+            pstmt.executeUpdate();
+            System.out.println("Gallery '" + gallery.getName() + "' saved successfully.");
+        } catch (SQLException e) {
+            System.err.println("Error saving gallery: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void update(Gallery gallery) {
+        String query = "UPDATE Gallery SET localisation = ?, rating = ? WHERE name = ?";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, gallery.getAddress());
+            pstmt.setDouble(2, gallery.getRating());
+            pstmt.setString(3, gallery.getName());
+            pstmt.executeUpdate();
+            System.out.println("Gallery '" + gallery.getName() + "' updated successfully.");
+        } catch (SQLException e) {
+            System.err.println("Error updating gallery: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void delete(String name) {
+        String query = "DELETE FROM Gallery WHERE name = ?";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, name);
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected > 0) {
+                System.out.println("Gallery '" + name + "' deleted successfully.");
+            } else {
+                System.out.println("No gallery found with name: " + name);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error deleting gallery: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     /**
      * Helper: maps a ResultSet row to a Gallery object.
      * localisation → address (semantic mapping between DB and model).

@@ -1,12 +1,18 @@
 package com.project.artconnect.service.impl;
 
-import com.project.artconnect.model.Gallery;
-import com.project.artconnect.model.Exhibition;
-import com.project.artconnect.model.Artwork;
-import com.project.artconnect.service.GalleryService;
-import com.project.artconnect.service.ArtworkService;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.project.artconnect.model.Artwork;
+import com.project.artconnect.model.Exhibition;
+import com.project.artconnect.model.Gallery;
+import com.project.artconnect.service.ArtworkService;
+import com.project.artconnect.service.GalleryService;
 
 public class InMemoryGalleryService implements GalleryService {
     private final Map<String, Gallery> galleries = new LinkedHashMap<>();
@@ -68,5 +74,35 @@ public class InMemoryGalleryService implements GalleryService {
         if (gallery == null)
             return Collections.emptyList();
         return gallery.getExhibitions();
+    }
+
+    @Override
+    public void saveGallery(Gallery gallery) {
+        galleries.put(gallery.getName(), gallery);
+    }
+
+    @Override
+    public void updateGallery(Gallery gallery) {
+        if (gallery == null || gallery.getName() == null) {
+            return;
+        }
+        galleries.put(gallery.getName(), gallery);
+    }
+
+    @Override
+    public void deleteGallery(String name) {
+        galleries.remove(name);
+    }
+
+    @Override
+    public List<Gallery> searchGalleries(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllGalleries();
+        }
+        String lowerQuery = query.toLowerCase();
+        return galleries.values().stream()
+                .filter(g -> g.getName().toLowerCase().contains(lowerQuery) ||
+                             g.getAddress().toLowerCase().contains(lowerQuery))
+                .collect(java.util.stream.Collectors.toList());
     }
 }

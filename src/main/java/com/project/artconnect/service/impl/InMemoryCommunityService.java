@@ -54,4 +54,33 @@ public class InMemoryCommunityService implements CommunityService {
             return Collections.emptyList();
         return member.getReviews();
     }
+
+    @Override
+    public void saveMember(CommunityMember member) {
+        members.put(member.getName(), member);
+    }
+
+    @Override
+    public void updateMember(CommunityMember member) {
+        members.put(member.getName(), member);
+    }
+
+    @Override
+    public void deleteMember(String email) {
+
+        members.values().removeIf(m -> m.getEmail().equalsIgnoreCase(email));
+    }
+
+    @Override
+    public List<CommunityMember> searchMembers(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllMembers();
+        }
+        String lowerQuery = query.toLowerCase();
+        return members.values().stream()
+                .filter(m -> m.getName().toLowerCase().contains(lowerQuery) ||
+                             m.getEmail().toLowerCase().contains(lowerQuery) ||
+                             m.getCity().toLowerCase().contains(lowerQuery))
+                .collect(java.util.stream.Collectors.toList());
+    }
 }

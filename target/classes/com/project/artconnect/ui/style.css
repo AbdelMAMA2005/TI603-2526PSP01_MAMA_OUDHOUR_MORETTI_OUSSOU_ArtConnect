@@ -1,0 +1,66 @@
+/* ArtConnect Pro UI Styles */
+
+.root {
+    -fx-font-family: "Segoe UI", Arial, sans-serif;
+    -fx-background-color: linear-gradient(to bottom, #f4f6fb, #e8edf7);
+}
+
+.button.action-button {
+    -fx-background-color: #4a90e2;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.button.action-button:hover {
+    -fx-background-color: #3577c6;
+}
+
+.button.danger-button {
+    -fx-background-color: #d64545;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.button.danger-button:hover {
+    -fx-background-color: #b03333;
+}
+
+.text-field {
+    -fx-background-color: white;
+    -fx-border-color: #c3cfe0;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #c3cfe0;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.table-row-cell:filled:selected,
+.table-row-cell:focused:selected {
+    -fx-background-color: rgba(74, 144, 226, 0.2);
+}
+
+.label {
+    -fx-text-fill: #333333;
+}
+
+.tab-pane .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #00000039;
+    -fx-border-color: transparent transparent #4a90e2 transparent;
+}

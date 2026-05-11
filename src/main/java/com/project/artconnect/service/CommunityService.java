@@ -11,4 +11,13 @@ public interface CommunityService {
     Optional<CommunityMember> getMemberByName(String name);
 
     List<Review> getReviewsByMember(CommunityMember member);
+
+    void saveMember(CommunityMember member);
+    
+    void updateMember(CommunityMember member);
+
+    void deleteMember(String email);
+
+
+    List<CommunityMember> searchMembers(String query);
 }

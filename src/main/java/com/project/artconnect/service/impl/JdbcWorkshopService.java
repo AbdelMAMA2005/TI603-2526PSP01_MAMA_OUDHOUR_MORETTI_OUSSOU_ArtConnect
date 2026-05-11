@@ -45,4 +45,32 @@ public class JdbcWorkshopService implements WorkshopService {
         // TODO: Implement when Booking DAO is available
         return new ArrayList<>();
     }
+
+    @Override
+    public void saveWorkshop(Workshop workshop) {
+        workshopDao.save(workshop);
+    }
+
+    @Override
+    public void updateWorkshop(Workshop workshop) {
+        workshopDao.update(workshop);
+    }
+
+    @Override
+    public void deleteWorkshop(String title) {
+        workshopDao.delete(title);
+    }
+
+    @Override
+    public List<Workshop> searchWorkshops(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllWorkshops();
+        }
+        String lowerQuery = query.toLowerCase();
+        return getAllWorkshops().stream()
+                .filter(w -> w.getTitle().toLowerCase().contains(lowerQuery) ||
+                             (w.getInstructor() != null && w.getInstructor().getName().toLowerCase().contains(lowerQuery)) ||
+                             w.getLevel().toLowerCase().contains(lowerQuery))
+                .collect(java.util.stream.Collectors.toList());
+    }
 }

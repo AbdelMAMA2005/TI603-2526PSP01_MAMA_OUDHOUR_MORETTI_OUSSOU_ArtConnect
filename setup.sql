@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS Gallery (
     id_gallery INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     localisation VARCHAR(255),
-    rating FLOAT
+    rating FLOAT CHECK (rating >= 0 AND rating <= 5)
 );
 
 -- 2. Artist Table
@@ -19,7 +19,8 @@ CREATE TABLE IF NOT EXISTS Artist (
     city VARCHAR(255),
     email VARCHAR(255),
     birthYear INT,
-    is_active BOOLEAN DEFAULT TRUE
+    is_active BOOLEAN DEFAULT TRUE,
+    CONSTRAINT chk_email CHECK (email LIKE '%@%')
 );
 
 -- 2b. Discipline Table
@@ -40,7 +41,7 @@ CREATE TABLE IF NOT EXISTS Artist_Discipline (
 -- 3. Exhibition Table
 CREATE TABLE IF NOT EXISTS Exhibition (
     id_exhibition INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL, -- Fixed typo from 'tite'
+    title VARCHAR(255) NOT NULL,
     theme VARCHAR(255),
     startDate DATE,
     id_gallery INT,
@@ -52,8 +53,8 @@ CREATE TABLE IF NOT EXISTS Artwork (
     id_artwork INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     type VARCHAR(100),
-    price DECIMAL(10, 2),
-    status VARCHAR(50), -- FOR_SALE, SOLD, EXHIBITED
+    price DECIMAL(10, 2) CHECK (price >= 0),
+    status VARCHAR(50) DEFAULT 'FOR_SALE', -- FOR_SALE, SOLD, EXHIBITED
     id_artist INT,
     id_exhibition INT,
     FOREIGN KEY (id_artist) REFERENCES Artist(id_artist) ON DELETE CASCADE,
@@ -64,9 +65,9 @@ CREATE TABLE IF NOT EXISTS Artwork (
 CREATE TABLE IF NOT EXISTS Workshop (
     id_workshop INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
-    instructor VARCHAR(255), -- Name of the instructor (Artist name)
+    instructor VARCHAR(255),
     date_ DATETIME,
-    price DECIMAL(10, 2),
+    price DECIMAL(10, 2) CHECK (price >= 0),
     level VARCHAR(100),
     id_gallery INT,
     FOREIGN KEY (id_gallery) REFERENCES Gallery(id_gallery) ON DELETE CASCADE
@@ -77,33 +78,76 @@ CREATE TABLE IF NOT EXISTS Community (
     id_community INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     city VARCHAR(255),
-    email VARCHAR(255)
+    email VARCHAR(255) CHECK (email LIKE '%@%')
 );
 
--- Sample Data
-INSERT INTO Gallery (name, localisation, rating) VALUES 
-('Lumina Art Space', 'Paris, France', 4.8),
-('Urban Canvas Gallery', 'Berlin, Germany', 4.5);
+-- 7. Regroupe (junction table N:N)
+CREATE TABLE IF NOT EXISTS Regroupe (
+    id_artist INT NOT NULL,
+    id_community INT NOT NULL,
+    PRIMARY KEY (id_artist, id_community),
+    FOREIGN KEY (id_artist) REFERENCES Artist(id_artist) ON DELETE CASCADE,
+    FOREIGN KEY (id_community) REFERENCES Community(id_community) ON DELETE CASCADE
+);
 
-INSERT INTO Artist (name, city, email, birthYear) VALUES 
-('Vincent van Gogh', 'Auvers-sur-Oise', 'vincent@art.com', 1853),
-('Claude Monet', 'Giverny', 'claude@art.com', 1840);
+-- 8. Activity Log Table
+CREATE TABLE IF NOT EXISTS ActivityLog (
+    id_log INT AUTO_INCREMENT PRIMARY KEY,
+    entity_type VARCHAR(50),
+    entity_id INT,
+    action VARCHAR(255),
+    action_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-INSERT INTO Discipline (name) VALUES
-('Painting'),
-('Sculpture'),
-('Photography'),
-('Digital Art'),
-('Music'),
-('Drawing'),
-('Ceramics'),
-('Illustration');
+-- ---------------------------------------------------------
+-- TRIGGERS
+-- ---------------------------------------------------------
 
--- Van Gogh → Painting, Drawing
-INSERT INTO Artist_Discipline (id_artist, id_discipline) VALUES (1, 1), (1, 6);
--- Monet → Painting
-INSERT INTO Artist_Discipline (id_artist, id_discipline) VALUES (2, 1);
+DELIMITER //
 
-INSERT INTO Artwork (title, type, price, status, id_artist) VALUES 
-('Starry Night', 'Painting', 1000000.00, 'EXHIBITED', 1),
-('Water Lilies', 'Painting', 2000000.00, 'FOR_SALE', 2);
+-- Trigger to log artwork status changes
+CREATE TRIGGER after_artwork_update
+AFTER UPDATE ON Artwork
+FOR EACH ROW
+BEGIN
+    IF OLD.status <> NEW.status THEN
+        INSERT INTO ActivityLog (entity_type, entity_id, action)
+        VALUES ('Artwork', NEW.id_artwork, CONCAT('Status changed from ', OLD.status, ' to ', NEW.status));
+    END IF;
+END //
+
+-- Trigger to validate artist birth year
+CREATE TRIGGER before_artist_insert
+BEFORE INSERT ON Artist
+FOR EACH ROW
+BEGIN
+    IF NEW.birthYear > YEAR(CURDATE()) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Birth year cannot be in the future';
+    END IF;
+END //
+
+DELIMITER ;
+
+-- ---------------------------------------------------------
+-- PROCEDURES
+-- ---------------------------------------------------------
+
+DELIMITER //
+
+-- Procedure to sell an artwork
+CREATE PROCEDURE sp_SellArtwork(IN p_artwork_id INT)
+BEGIN
+    UPDATE Artwork SET status = 'SOLD' WHERE id_artwork = p_artwork_id;
+END //
+
+-- Procedure to get artist statistics
+CREATE PROCEDURE sp_GetArtistStats(IN p_artist_id INT, OUT p_artwork_count INT, OUT p_total_value DECIMAL(10,2))
+BEGIN
+    SELECT COUNT(*), SUM(price) 
+    INTO p_artwork_count, p_total_value
+    FROM Artwork 
+    WHERE id_artist = p_artist_id;
+END //
+
+DELIMITER ;
+

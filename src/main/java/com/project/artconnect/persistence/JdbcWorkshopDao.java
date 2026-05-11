@@ -79,6 +79,60 @@ public class JdbcWorkshopDao implements WorkshopDao {
         return workshops;
     }
 
+    @Override
+    public void save(Workshop workshop) {
+        String query = "INSERT INTO Workshop (title, instructor, date_, price, level) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, workshop.getTitle());
+            pstmt.setString(2, workshop.getInstructor() != null ? workshop.getInstructor().getName() : null);
+            pstmt.setTimestamp(3, workshop.getDate() != null ? Timestamp.valueOf(workshop.getDate()) : null);
+            pstmt.setDouble(4, workshop.getPrice());
+            pstmt.setString(5, workshop.getLevel());
+            pstmt.executeUpdate();
+            System.out.println("Workshop '" + workshop.getTitle() + "' saved successfully.");
+        } catch (SQLException e) {
+            System.err.println("Error saving workshop: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void update(Workshop workshop) {
+        String query = "UPDATE Workshop SET instructor = ?, date_ = ?, price = ?, level = ? WHERE title = ?";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, workshop.getInstructor() != null ? workshop.getInstructor().getName() : null);
+            pstmt.setTimestamp(2, workshop.getDate() != null ? Timestamp.valueOf(workshop.getDate()) : null);
+            pstmt.setDouble(3, workshop.getPrice());
+            pstmt.setString(4, workshop.getLevel());
+            pstmt.setString(5, workshop.getTitle());
+            pstmt.executeUpdate();
+            System.out.println("Workshop '" + workshop.getTitle() + "' updated successfully.");
+        } catch (SQLException e) {
+            System.err.println("Error updating workshop: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void delete(String title) {
+        String query = "DELETE FROM Workshop WHERE title = ?";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, title);
+            int rowsAffected = pstmt.executeUpdate();
+            if (rowsAffected > 0) {
+                System.out.println("Workshop '" + title + "' deleted successfully.");
+            } else {
+                System.out.println("No workshop found with title: " + title);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error deleting workshop: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------

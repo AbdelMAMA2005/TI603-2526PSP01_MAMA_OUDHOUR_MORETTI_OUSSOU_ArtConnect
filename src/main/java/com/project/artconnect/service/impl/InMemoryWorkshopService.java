@@ -1,13 +1,19 @@
 package com.project.artconnect.service.impl;
 
-import com.project.artconnect.model.Workshop;
-import com.project.artconnect.model.Booking;
-import com.project.artconnect.model.Artist;
-import com.project.artconnect.model.CommunityMember;
-import com.project.artconnect.service.WorkshopService;
-import com.project.artconnect.service.ArtistService;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.project.artconnect.model.Artist;
+import com.project.artconnect.model.Booking;
+import com.project.artconnect.model.CommunityMember;
+import com.project.artconnect.model.Workshop;
+import com.project.artconnect.service.ArtistService;
+import com.project.artconnect.service.WorkshopService;
 
 public class InMemoryWorkshopService implements WorkshopService {
     private final Map<String, Workshop> workshops = new LinkedHashMap<>();
@@ -59,5 +65,36 @@ public class InMemoryWorkshopService implements WorkshopService {
         if (member == null)
             return Collections.emptyList();
         return member.getBookings();
+    }
+
+    @Override
+    public void saveWorkshop(Workshop workshop) {
+        workshops.put(workshop.getTitle(), workshop);
+    }
+
+    @Override
+    public void updateWorkshop(Workshop workshop) {
+        if (workshop == null || workshop.getTitle() == null) {
+            return;
+        }
+        workshops.put(workshop.getTitle(), workshop);
+    }
+
+    @Override
+    public void deleteWorkshop(String title) {
+        workshops.remove(title);
+    }
+
+    @Override
+    public List<Workshop> searchWorkshops(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllWorkshops();
+        }
+        String lowerQuery = query.toLowerCase();
+        return workshops.values().stream()
+                .filter(w -> w.getTitle().toLowerCase().contains(lowerQuery) ||
+                             (w.getInstructor() != null && w.getInstructor().getName().toLowerCase().contains(lowerQuery)) ||
+                             w.getLevel().toLowerCase().contains(lowerQuery))
+                .collect(java.util.stream.Collectors.toList());
     }
 }

@@ -38,4 +38,33 @@ public class JdbcCommunityService implements CommunityService {
         // TODO: Implement when Review DAO is available
         return new ArrayList<>();
     }
+
+    @Override
+    public void saveMember(CommunityMember member) {
+        communityMemberDao.save(member);
+    }
+
+    @Override
+    public void updateMember(CommunityMember member) {
+        communityMemberDao.update(member);
+    }
+
+    @Override
+    public void deleteMember(String email) {
+
+        communityMemberDao.delete(email);
+    }
+
+    @Override
+    public List<CommunityMember> searchMembers(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllMembers();
+        }
+        String lowerQuery = query.toLowerCase();
+        return getAllMembers().stream()
+                .filter(m -> m.getName().toLowerCase().contains(lowerQuery) ||
+                             m.getEmail().toLowerCase().contains(lowerQuery) ||
+                             m.getCity().toLowerCase().contains(lowerQuery))
+                .collect(java.util.stream.Collectors.toList());
+    }
 }

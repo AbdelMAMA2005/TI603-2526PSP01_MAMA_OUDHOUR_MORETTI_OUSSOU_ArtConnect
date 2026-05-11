@@ -1,57 +1,69 @@
-# ArtConnect Pro - Local Art Community Platform
+# ArtConnect Pro - Plateforme locale pour communautés artistiques
 
-## Overview
-ArtConnect Pro is a JavaFX-based management system for local art communities. It allows managing artists, artworks, exhibitions, galleries, workshops, and community members.
+## Vue d'ensemble
+ArtConnect Pro est une application JavaFX de gestion pour les communautés artistiques locales. Elle permet de gérer :
+- les artistes
+- les œuvres
+- les expositions
+- les galeries
+- les ateliers
+- les membres de la communauté
 
-This project is a skeleton designed for students to practice:
-1. **Layered Architecture**: Presentation, Service, DAO, and Model layers.
-2. **Database Persistence**: Implementing JDBC DAOs to connect to a MySQL database.
-3. **JavaFX UI**: Working with FXML, TableViews, and Controllers.
+Ce projet est un squelette pédagogique conçu pour pratiquer :
+1. **Architecture en couches** : présentation, service, DAO et modèle.
+2. **Persistance de données** : implémentation JDBC pour une base MySQL.
+3. **Interface JavaFX** : utilisation de FXML, TableView et contrôleurs.
 
-## Project Structure
-- `com.project.artconnect.MainApp`: Entry point.
-- `com.project.artconnect.model`: Domain entities (POJOs/Stubs).
-- `com.project.artconnect.dao`: Data Access Object interfaces.
-- `com.project.artconnect.persistence`: JDBC implementations (TODO: Students implement these).
-- `com.project.artconnect.service`: Business logic layer.
-- `com.project.artconnect.ui`: JavaFX Controllers and FXML views.
-- `com.project.artconnect.util`: Utility classes like `ConnectionManager` and `ServiceProvider`.
+## Membres du groupe
+- Abir Oudhour 
+- Moretti Paul
+- OUSSOU Fémi
+- MAMA Abdel
 
-## How to Run
-Requirement: Java 17+ and Maven installed.
+## Structure du projet
+- `com.project.artconnect.MainApp` : point d'entrée de l'application.
+- `com.project.artconnect.model` : entités métier (POJOs).
+- `com.project.artconnect.dao` : interfaces DAO.
+- `com.project.artconnect.persistence` : implémentations JDBC.
+- `com.project.artconnect.service` : logique métier.
+- `com.project.artconnect.ui` : contrôleurs JavaFX et vues FXML.
+- `com.project.artconnect.util` : utilitaires (`ConnectionManager`, `ServiceProvider`, etc.).
+
+## Installation et exécution
+Prérequis : Java 17+ et Maven.
 
 ```bash
 mvn clean javafx:run
 ```
 
-The application runs "out-of-the-box" using **In-Memory Services** (`InMemoryArtistService`, etc.) located in `com.project.artconnect.service.impl`. This allows immediate demonstration of the UI with dummy data.
+L'application fonctionne immédiatement avec les services en mémoire (`InMemoryArtistService`, etc.) présents dans `com.project.artconnect.service.impl`. Cela permet de tester l'interface sans configurer la base de données.
 
-## OOP-First Design (Object-Oriented Programming)
-Unlike typical database-centric skeletons, ArtConnect Pro follows strict OOP best practices:
-- **No Explicit IDs**: Model classes (`Artist`, `Artwork`, etc.) do **not** have `id` fields. In Java, an object's identity is its memory address/reference, not a numeric ID.
-- **Direct Object References**: Relationships are modeled using direct references. For example, an `Artwork` object holds a reference to an `Artist` object, not an `artistId`.
-- **Bidirectional Links**: Many relationships are bidirectional (e.g., an `Artist` has a `List<Artwork>`, and each `Artwork` points back to its `Artist`).
-- **No Junction Tables**: Many-to-Many relationships (like Exhibitions and Artworks) are modeled using simple collections (`List<Artwork>`) rather than separate junction classes.
+## Passage à la persistance MySQL
+Pour utiliser MySQL au lieu des services en mémoire :
+1. Créez la base MySQL et les tables nécessaires.
+2. Implémentez les DAO JDBC dans `com.project.artconnect.persistence`.
+3. Mettez à jour `ServiceProvider` pour utiliser les DAO JDBC.
 
-## Student Tasks (The Challenge)
-1. **ID Discovery**: Students must "discover" or create IDs at the database level. Your JDBC DAOs will need to map database IDs (Primary Keys) to Java object references during the `findAll` or `save` operations.
-2. **Relational Mapping**: You must implement the logic to reconstruct the object graph from relational tables. When fetching an `Artwork`, you must also fetch/link the corresponding `Artist`.
-3. **Database Setup**: Create the MySQL database and tables as per the technical requirements (including IDs and Foreign Keys that are NOT visible in the Java models).
-4. **JDBC Implementation**: Implement the `Jdbc` DAO classes in `com.project.artconnect.persistence`.
-5. **Service Swap**: Update `ServiceProvider` to use your new `Jdbc` DAOs.
+## Principes de conception
+ArtConnect Pro privilégie un design orienté objet :
+- **Pas d'ID explicite** dans les modèles (`Artist`, `Artwork`, etc.).
+- **Références directes** entre objets au lieu d'ID numériques.
+- **Liens bidirectionnels** pour certaines relations métiers.
+- **Pas de tables de jointure explicites** dans le modèle Java.
 
-## Architecture Diagram
-```mermaid
-graph TD
-    UI[JavaFX Presentation Layer] --> Service[Service Layer]
-    Service --> DAO[DAO Interfaces]
-    DAO --> JDBC[JDBC Persistence Implementation]
-    DAO --> InMemory[InMemory Mock Implementation]
-    JDBC --> DB[(MySQL Database)]
-```
+## Tâches principales
+1. Implémenter les DAO JDBC et reconstruire le graphe d'objets à partir des tables relationnelles.
+2. Mapper les clés primaires SQL aux objets Java lors du chargement et de la sauvegarde.
+3. Assurer le lien entre `Artwork` et `Artist`, `Exhibition` et `Artwork`, etc.
+4. Préparer la base de données MySQL et les contraintes de clés étrangères.
+5. Activer les DAO JDBC dans `ServiceProvider`.
 
-## Testing Instructions
-1. Launch the app and verify all 7 tabs show dummy data.
-2. Search for an artist by name or filter by discipline in the Artists Tab.
-3. View the "Discover" tab to see featured content dynamically generated.
-4. Once you implement JDBC, swap the `ServiceProvider` to use your `JdbcArtistDao` and verify data is fetched from MySQL.
+## Test et validation
+1. Lancer l'application et vérifier les 7 onglets.
+2. Vérifier la recherche d'artistes par nom et le filtre par discipline.
+3. Consulter l'onglet "Discover" pour les contenus dynamiques.
+4. Après implémentation JDBC, vérifier la récupération des données depuis MySQL.
+
+## À propos du dépôt GitHub
+- Le code source se trouve dans `src/main/java` et les ressources JavaFX dans `src/main/resources`.
+- L'utilisation de Maven facilite la compilation, l'exécution et l'intégration continue.

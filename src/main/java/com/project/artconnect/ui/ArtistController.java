@@ -1,24 +1,25 @@
 package com.project.artconnect.ui;
 
 import com.project.artconnect.model.Artist;
+import com.project.artconnect.model.Artwork;
 import com.project.artconnect.model.Discipline;
 import com.project.artconnect.service.ArtistService;
+import com.project.artconnect.service.ArtworkService;
 import com.project.artconnect.util.ServiceProvider;
-import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import java.util.stream.Collectors;
+
 public class ArtistController {
-    @FXML
-    private TextField searchField;
-    @FXML
-    private ComboBox<Discipline> disciplineFilter;
     @FXML
     private TableView<Artist> artistTable;
     @FXML
     private TableColumn<Artist, String> nameColumn;
+    @FXML
+    private TableColumn<Artist, String> bioColumn;
     @FXML
     private TableColumn<Artist, String> cityColumn;
     @FXML
@@ -27,41 +28,142 @@ public class ArtistController {
     private TableColumn<Artist, Integer> yearColumn;
     @FXML
     private TableColumn<Artist, String> disciplinesColumn;
+    @FXML
+    private TextField searchField;
+    @FXML
+    private ComboBox<String> disciplineFilter;
+    
+    @FXML
+    private Label artworksLabel;
+    @FXML
+    private TableView<Artwork> artworkTable;
+    @FXML
+    private TableColumn<Artwork, String> artTitleColumn;
+    @FXML
+    private TableColumn<Artwork, String> artTypeColumn;
+    @FXML
+    private TableColumn<Artwork, Double> artPriceColumn;
+    @FXML
+    private TableColumn<Artwork, String> artStatusColumn;
 
     private final ArtistService artistService = ServiceProvider.getArtistService();
+    private final ArtworkService artworkService = ServiceProvider.getArtworkService();
 
     @FXML
     public void initialize() {
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        bioColumn.setCellValueFactory(new PropertyValueFactory<>("bio"));
         cityColumn.setCellValueFactory(new PropertyValueFactory<>("city"));
         emailColumn.setCellValueFactory(new PropertyValueFactory<>("contactEmail"));
         yearColumn.setCellValueFactory(new PropertyValueFactory<>("birthYear"));
 
         disciplinesColumn.setCellValueFactory(cellData -> {
-            List<Discipline> disciplines = cellData.getValue().getDisciplines();
-            String disciplineNames = disciplines.stream()
+            String disciplines = cellData.getValue().getDisciplines().stream()
                     .map(Discipline::getName)
-                    .collect(java.util.stream.Collectors.joining(", "));
-            return new javafx.beans.property.SimpleStringProperty(disciplineNames);
+                    .collect(Collectors.joining(", "));
+            return new javafx.beans.property.SimpleStringProperty(disciplines);
         });
 
-        disciplineFilter.setItems(FXCollections.observableArrayList(artistService.getAllDisciplines()));
+        // Artwork table setup
+        artTitleColumn.setCellValueFactory(new PropertyValueFactory<>("title"));
+        artTypeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
+        artPriceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
+        artStatusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
+
+        // Selection listener
+        artistTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+            if (newSelection != null) {
+                updateArtworksForArtist(newSelection);
+            } else {
+                artworkTable.setItems(FXCollections.observableArrayList());
+                artworksLabel.setText("Artworks by Selected Artist");
+            }
+        });
+
+        // Populate discipline filter
+        disciplineFilter.getItems().add("All");
+        artistService.getAllDisciplines().forEach(d -> disciplineFilter.getItems().add(d.getName()));
+        disciplineFilter.setValue("All");
+
         refreshTable();
+    }
+
+    private void updateArtworksForArtist(Artist artist) {
+        artworksLabel.setText("Artworks by " + artist.getName());
+        artworkTable.setItems(FXCollections.observableArrayList(artworkService.getArtworksByArtist(artist)));
     }
 
     @FXML
     private void handleSearch() {
         String query = searchField.getText();
-        Discipline d = disciplineFilter.getValue();
-        String dName = (d != null) ? d.getName() : null;
-        artistTable.setItems(FXCollections.observableArrayList(artistService.searchArtists(query, dName, null)));
+        String discipline = disciplineFilter.getValue();
+        if ("All".equals(discipline))
+            discipline = null;
+
+        artistTable.setItems(FXCollections.observableArrayList(
+                artistService.searchArtists(query, discipline, null)));
     }
 
     @FXML
     private void handleReset() {
         searchField.clear();
-        disciplineFilter.setValue(null);
+        disciplineFilter.setValue("All");
         refreshTable();
+    }
+
+    @FXML
+    private void handleAdd() {
+        ArtistDialog dialog = new ArtistDialog(null, artistService.getAllDisciplines());
+        dialog.showAndWait().ifPresent(newArtist -> {
+            artistService.createArtist(newArtist);
+            refreshTable();
+        });
+    }
+
+    @FXML
+    private void handleUpdate() {
+        Artist selected = artistTable.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            ArtistDialog dialog = new ArtistDialog(selected, artistService.getAllDisciplines());
+            dialog.showAndWait().ifPresent(updatedArtist -> {
+                artistService.updateArtist(updatedArtist);
+                refreshTable();
+                updateArtworksForArtist(updatedArtist);
+            });
+        } else {
+            showNoSelectionAlert();
+        }
+    }
+
+    private void showNoSelectionAlert() {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Aucune sélection");
+        alert.setHeaderText(null);
+        alert.setContentText("Veuillez sélectionner un élément à modifier.");
+        alert.showAndWait();
+    }
+
+    @FXML
+    private void handleDelete() {
+
+        Artist selected = artistTable.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Supprimer l'artiste");
+            alert.setHeaderText("Êtes-vous sûr de vouloir supprimer " + selected.getName() + " ?");
+            alert.showAndWait().ifPresent(response -> {
+                if (response == ButtonType.OK) {
+                    artistService.deleteArtist(selected.getName());
+                    refreshTable();
+                }
+            });
+        } else {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Aucune sélection");
+            alert.setHeaderText(null);
+            alert.setContentText("Veuillez sélectionner un artiste à supprimer.");
+            alert.showAndWait();
+        }
     }
 
     private void refreshTable() {

@@ -50,4 +50,17 @@ public class JdbcArtworkService implements ArtworkService {
     public void deleteArtwork(String title) {
         artworkDao.delete(title);
     }
+
+    @Override
+    public List<Artwork> searchArtworks(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllArtworks();
+        }
+        String lowerQuery = query.toLowerCase();
+        return getAllArtworks().stream()
+                .filter(a -> a.getTitle().toLowerCase().contains(lowerQuery) ||
+                             (a.getArtist() != null && a.getArtist().getName().toLowerCase().contains(lowerQuery)) ||
+                             a.getType().toLowerCase().contains(lowerQuery))
+                .collect(Collectors.toList());
+    }
 }

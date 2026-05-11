@@ -61,4 +61,17 @@ public class JdbcExhibitionService implements ExhibitionService {
     public void deleteExhibition(String title) {
         exhibitionDao.delete(title);
     }
+
+    @Override
+    public List<Exhibition> searchExhibitions(String query) {
+        if (query == null || query.isBlank()) {
+            return getAllExhibitions();
+        }
+        String lowerQuery = query.toLowerCase();
+        return getAllExhibitions().stream()
+                .filter(e -> e.getTitle().toLowerCase().contains(lowerQuery) ||
+                             e.getTheme().toLowerCase().contains(lowerQuery) ||
+                             (e.getGallery() != null && e.getGallery().getName().toLowerCase().contains(lowerQuery)))
+                .collect(java.util.stream.Collectors.toList());
+    }
 }
