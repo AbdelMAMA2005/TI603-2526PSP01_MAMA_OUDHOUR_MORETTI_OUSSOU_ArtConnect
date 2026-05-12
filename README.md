@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ## Membres du groupe
 - Abir Oudhour 
 - Moretti Paul
@@ -69,7 +68,3 @@ ArtConnect Pro privilégie un design orienté objet :
 ## À propos du dépôt GitHub
 - Le code source se trouve dans `src/main/java` et les ressources JavaFX dans `src/main/resources`.
 - L'utilisation de Maven facilite la compilation, l'exécution et l'intégration continue.
-=======
-# TI603-2526PSP01_MAMA_OUDHOUR_MORETTI_OUSSOU_ArtConnect
-Dans ce projet, nous assurerons la communication entre une base de données et une application Java.
->>>>>>> d50c7ef0cbcaf300b80c3a1f0d1ad8912e25f85a
