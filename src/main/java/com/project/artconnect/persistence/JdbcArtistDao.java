@@ -51,7 +51,17 @@ public class JdbcArtistDao implements ArtistDao {
      */
     @Override
     public void save(Artist artist) {
-        String query = "INSERT INTO Artist (name, bio, city, email, birthYear, is_active) VALUES (?, ?, ?, ?, ?, ?)";
+        String email = artist.getContactEmail();
+        if (email == null || email.isBlank() || !email.contains("@")) {
+            throw new IllegalArgumentException("Email artiste invalide. Veuillez saisir une adresse e-mail valide.");
+        }
+
+        Integer userId = resolveArtistUserId(email);
+        if (userId == null) {
+            throw new IllegalArgumentException("Aucun utilisateur ARTIST trouvé pour l'email : " + email);
+        }
+
+        String query = "INSERT INTO Artist (name, bio, city, email, birthYear, is_active, id_user) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConnectionManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -59,19 +69,18 @@ public class JdbcArtistDao implements ArtistDao {
             pstmt.setString(1, artist.getName());
             pstmt.setString(2, artist.getBio());
             pstmt.setString(3, artist.getCity());
-            pstmt.setString(4, artist.getContactEmail());
+            pstmt.setString(4, email);
             if (artist.getBirthYear() != null) {
                 pstmt.setInt(5, artist.getBirthYear());
             } else {
                 pstmt.setNull(5, java.sql.Types.INTEGER);
             }
             pstmt.setBoolean(6, artist.isActive());
+            pstmt.setInt(7, userId);
 
             pstmt.executeUpdate();
-            System.out.println("Artist '" + artist.getName() + "' saved successfully.");
         } catch (SQLException e) {
-            System.err.println("Error saving artist: " + e.getMessage());
-            e.printStackTrace();
+            throw new RuntimeException("Erreur SQL lors de l'enregistrement de l'artiste : " + e.getMessage(), e);
         }
     }
 
@@ -200,6 +209,26 @@ public class JdbcArtistDao implements ArtistDao {
             System.err.println("Error loading disciplines for artist id=" + idArtist + ": " + e.getMessage());
         }
         return disciplines;
+    }
+
+    private Integer resolveArtistUserId(String email) {
+        String query = "SELECT id_user, role FROM User WHERE email = ?";
+        try (Connection conn = ConnectionManager.getConnection();
+                PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, email);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    String role = rs.getString("role");
+                    if (role == null || !role.equalsIgnoreCase("ARTIST")) {
+                        throw new IllegalArgumentException("Le user lié à cet email doit avoir le rôle ARTIST.");
+                    }
+                    return rs.getInt("id_user");
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur SQL lors de la résolution du user pour l'artiste : " + e.getMessage(), e);
+        }
+        return null;
     }
 
     /**

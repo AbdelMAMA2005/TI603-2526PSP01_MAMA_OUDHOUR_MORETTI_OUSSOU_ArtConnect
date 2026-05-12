@@ -1,10 +1,17 @@
 package com.project.artconnect.service.impl;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import com.project.artconnect.model.Artist;
 import com.project.artconnect.model.Artwork;
+import com.project.artconnect.model.Discipline;
 import com.project.artconnect.service.ArtistService;
 import com.project.artconnect.service.ArtworkService;
-import java.util.*;
 
 public class InMemoryArtworkService implements ArtworkService {
     private final Map<String, Artwork> artworks = new LinkedHashMap<>();
@@ -31,7 +38,7 @@ public class InMemoryArtworkService implements ArtworkService {
     private void addArtwork(String title, int year, String type, double price, Artist artist) {
         if (artist == null)
             return;
-        Artwork a = new Artwork(title, year, type, price, artist);
+        Artwork a = new Artwork(title, year, new Discipline(type), price, artist);
         a.setMedium("Traditional " + type);
         a.setDimensions("Varies");
         a.setDescription("A legendary masterpiece by " + artist.getName());

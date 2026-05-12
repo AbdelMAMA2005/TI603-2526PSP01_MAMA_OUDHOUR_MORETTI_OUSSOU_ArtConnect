@@ -64,3 +64,17 @@
     -fx-background-color: #00000039;
     -fx-border-color: transparent transparent #4a90e2 transparent;
 }
+
+.status-label {
+    -fx-font-size: 12px;
+    -fx-padding: 6px 8px;
+    -fx-background-color: transparent;
+}
+
+.status-label.error-message {
+    -fx-text-fill: #c0392b;
+}
+
+.status-label.success-message {
+    -fx-text-fill: #27ae60;
+}

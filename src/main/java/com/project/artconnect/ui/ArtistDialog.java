@@ -1,13 +1,22 @@
 package com.project.artconnect.ui;
 
-import com.project.artconnect.model.Artist;
-import com.project.artconnect.model.Discipline;
-import javafx.geometry.Insets;
-import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.project.artconnect.model.Artist;
+import com.project.artconnect.model.Discipline;
+
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.SelectionMode;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 
 public class ArtistDialog extends Dialog<Artist> {
 
@@ -52,6 +61,41 @@ public class ArtistDialog extends Dialog<Artist> {
         grid.add(cityField, 1, 4);
         grid.add(new Label("Disciplines:"), 0, 5);
         grid.add(disciplineList, 1, 5);
+
+        Label validationLabel = new Label();
+        validationLabel.getStyleClass().add("status-label");
+        validationLabel.setWrapText(true);
+        grid.add(validationLabel, 0, 6, 2, 1);
+
+        Node saveButton = getDialogPane().lookupButton(saveButtonType);
+        saveButton.setDisable(true);
+
+        Runnable validate = () -> {
+            String name = nameField.getText();
+            String email = emailField.getText();
+            validationLabel.getStyleClass().removeAll("error-message", "success-message");
+
+            if (name == null || name.isBlank()) {
+                validationLabel.setText("Le nom de l'artiste est obligatoire.");
+                validationLabel.getStyleClass().add("error-message");
+                saveButton.setDisable(true);
+                return;
+            }
+            if (email == null || email.isBlank() || !email.contains("@")) {
+                validationLabel.setText("Email invalide. Veuillez saisir une adresse valide.");
+                validationLabel.getStyleClass().add("error-message");
+                saveButton.setDisable(true);
+                return;
+            }
+            validationLabel.setText("Prêt à enregistrer.");
+            validationLabel.getStyleClass().add("success-message");
+            saveButton.setDisable(false);
+        };
+
+        nameField.textProperty().addListener((obs, oldValue, newValue) -> validate.run());
+        emailField.textProperty().addListener((obs, oldValue, newValue) -> validate.run());
+        cityField.textProperty().addListener((obs, oldValue, newValue) -> validate.run());
+        validate.run();
 
         if (artist != null) {
             nameField.setText(artist.getName());

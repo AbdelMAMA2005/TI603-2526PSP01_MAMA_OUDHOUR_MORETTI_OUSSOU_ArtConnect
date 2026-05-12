@@ -44,6 +44,8 @@ public class ArtistController {
     private TextField searchField;
     @FXML
     private ComboBox<String> disciplineFilter;
+    @FXML
+    private Label statusLabel;
     
     @FXML
     private Button addButton;
@@ -100,9 +102,7 @@ public class ArtistController {
         });
 
         // Populate discipline filter
-        disciplineFilter.getItems().add("All");
-        artistService.getAllDisciplines().forEach(d -> disciplineFilter.getItems().add(d.getName()));
-        disciplineFilter.setValue("All");
+        refreshDisciplineFilter();
 
         refreshTable();
 
@@ -117,6 +117,15 @@ public class ArtistController {
             addButton.setDisable(true);
             updateButton.setDisable(true);
             deleteButton.setDisable(true);
+        }
+    }
+
+    private void refreshDisciplineFilter() {
+        disciplineFilter.getItems().clear();
+        disciplineFilter.getItems().add("All");
+        artistService.getAllDisciplines().forEach(d -> disciplineFilter.getItems().add(d.getName()));
+        if (!disciplineFilter.getItems().contains(disciplineFilter.getValue())) {
+            disciplineFilter.setValue("All");
         }
     }
 
@@ -152,8 +161,13 @@ public class ArtistController {
         }
         ArtistDialog dialog = new ArtistDialog(null, artistService.getAllDisciplines());
         dialog.showAndWait().ifPresent(newArtist -> {
-            artistService.createArtist(newArtist);
-            refreshTable();
+            try {
+                artistService.createArtist(newArtist);
+                refreshTable();
+                showStatus(true, "Artiste ajouté avec succès.");
+            } catch (Exception e) {
+                showStatus(false, e.getMessage());
+            }
         });
     }
 
@@ -168,9 +182,14 @@ public class ArtistController {
         if (selected != null) {
             ArtistDialog dialog = new ArtistDialog(selected, artistService.getAllDisciplines());
             dialog.showAndWait().ifPresent(updatedArtist -> {
-                artistService.updateArtist(updatedArtist);
-                refreshTable();
-                updateArtworksForArtist(updatedArtist);
+                try {
+                    artistService.updateArtist(updatedArtist);
+                    refreshTable();
+                    updateArtworksForArtist(updatedArtist);
+                    showStatus(true, "Artiste mis à jour avec succès.");
+                } catch (Exception e) {
+                    showStatus(false, e.getMessage());
+                }
             });
         } else {
             showNoSelectionAlert();
@@ -178,19 +197,31 @@ public class ArtistController {
     }
 
     private void showNoSelectionAlert() {
+        String message = "Veuillez sélectionner un élément à modifier.";
+        showStatus(false, message);
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Aucune sélection");
         alert.setHeaderText(null);
-        alert.setContentText("Veuillez sélectionner un élément à modifier.");
+        alert.setContentText(message);
         alert.showAndWait();
     }
 
     private void showPermissionDeniedAlert() {
+        String message = "Vous n'avez pas les permissions nécessaires pour effectuer cette action.";
+        showStatus(false, message);
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Permission refusée");
         alert.setHeaderText(null);
-        alert.setContentText("Vous n'avez pas les permissions nécessaires pour effectuer cette action.");
+        alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private void showStatus(boolean success, String message) {
+        if (statusLabel != null) {
+            statusLabel.setText(message);
+            statusLabel.getStyleClass().removeAll("error-message", "success-message");
+            statusLabel.getStyleClass().add(success ? "success-message" : "error-message");
+        }
     }
 
     @FXML

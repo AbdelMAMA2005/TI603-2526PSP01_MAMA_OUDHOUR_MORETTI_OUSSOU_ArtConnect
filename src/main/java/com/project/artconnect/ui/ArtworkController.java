@@ -4,9 +4,11 @@ import java.util.List;
 
 import com.project.artconnect.model.Artist;
 import com.project.artconnect.model.Artwork;
+import com.project.artconnect.model.Discipline;
 import com.project.artconnect.model.Role;
 import com.project.artconnect.model.User;
 import com.project.artconnect.service.ArtworkService;
+import com.project.artconnect.service.DisciplineService;
 import com.project.artconnect.util.PermissionUtil;
 import com.project.artconnect.util.ServiceProvider;
 import com.project.artconnect.util.SessionManager;
@@ -15,6 +17,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -35,8 +38,11 @@ public class ArtworkController {
     private TableColumn<Artwork, String> statusColumn;
     @FXML
     private TextField searchField;
+    @FXML
+    private Label statusLabel;
 
     private final ArtworkService artworkService = ServiceProvider.getArtworkService();
+    private DisciplineService disciplineService = ServiceProvider.getDisciplineService();
     private final com.project.artconnect.service.ArtistService artistService = ServiceProvider.getArtistService();
 
     @FXML
@@ -93,10 +99,16 @@ public class ArtworkController {
             return;
         }
         List<Artist> availableArtists = getAvailableArtistsForUser(currentUser);
-        ArtworkDialog dialog = new ArtworkDialog(null, availableArtists);
+        List<Discipline> allDisciplines = disciplineService.getAllDisciplines();
+        ArtworkDialog dialog = new ArtworkDialog(null, availableArtists, allDisciplines);
         dialog.showAndWait().ifPresent(newArtwork -> {
-            artworkService.createArtwork(newArtwork);
-            refreshTable();
+            try {
+                artworkService.createArtwork(newArtwork);
+                refreshTable();
+                showStatus(true, "Œuvre ajoutée avec succès.");
+            } catch (Exception e) {
+                showStatus(false, e.getMessage());
+            }
         });
     }
 
@@ -110,12 +122,17 @@ public class ArtworkController {
         Artwork selected = artworkTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             List<Artist> availableArtists = getAvailableArtistsForUser(currentUser);
-            // Check if the selected artwork's artist is in the available artists
             if (availableArtists.contains(selected.getArtist()) || currentUser.getRole() == Role.ADMIN) {
-                ArtworkDialog dialog = new ArtworkDialog(selected, availableArtists);
+                List<Discipline> allDisciplines = disciplineService.getAllDisciplines();
+                ArtworkDialog dialog = new ArtworkDialog(selected, availableArtists, allDisciplines);
                 dialog.showAndWait().ifPresent(updatedArtwork -> {
-                    artworkService.updateArtwork(updatedArtwork);
-                    refreshTable();
+                    try {
+                        artworkService.updateArtwork(updatedArtwork);
+                        refreshTable();
+                        showStatus(true, "Œuvre mise à jour avec succès.");
+                    } catch (Exception e) {
+                        showStatus(false, e.getMessage());
+                    }
                 });
             } else {
                 showPermissionDeniedAlert();
@@ -126,19 +143,31 @@ public class ArtworkController {
     }
 
     private void showNoSelectionAlert() {
+        String message = "Veuillez sélectionner un élément à modifier.";
+        showStatus(false, message);
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Aucune sélection");
         alert.setHeaderText(null);
-        alert.setContentText("Veuillez sélectionner un élément à modifier.");
+        alert.setContentText(message);
         alert.showAndWait();
     }
 
     private void showPermissionDeniedAlert() {
+        String message = "Vous n'avez pas les permissions nécessaires pour effectuer cette action.";
+        showStatus(false, message);
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Permission refusée");
         alert.setHeaderText(null);
-        alert.setContentText("Vous n'avez pas les permissions nécessaires pour effectuer cette action.");
+        alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private void showStatus(boolean success, String message) {
+        if (statusLabel != null) {
+            statusLabel.setText(message);
+            statusLabel.getStyleClass().removeAll("error-message", "success-message");
+            statusLabel.getStyleClass().add(success ? "success-message" : "error-message");
+        }
     }
 
 

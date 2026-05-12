@@ -9,7 +9,7 @@ import java.util.List;
 public class Artwork {
     private String title;
     private Integer creationYear;
-    private String type; // painting, sculpture, etc.
+    private Discipline discipline; // linked to Discipline table
     private String medium; // oil, watercolor, etc.
     private String dimensions;
     private String description;
@@ -25,10 +25,10 @@ public class Artwork {
     public Artwork() {
     }
 
-    public Artwork(String title, Integer creationYear, String type, double price, Artist artist) {
+    public Artwork(String title, Integer creationYear, Discipline discipline, double price, Artist artist) {
         this.title = title;
         this.creationYear = creationYear;
-        this.type = type;
+        this.discipline = discipline;
         this.price = price;
         this.artist = artist;
         this.status = Status.FOR_SALE;
@@ -51,12 +51,21 @@ public class Artwork {
         this.creationYear = creationYear;
     }
 
+    public Discipline getDiscipline() {
+        return discipline;
+    }
+
+    public void setDiscipline(Discipline discipline) {
+        this.discipline = discipline;
+    }
+
+    // For backward compatibility
     public String getType() {
-        return type;
+        return discipline != null ? discipline.getName() : null;
     }
 
     public void setType(String type) {
-        this.type = type;
+        this.discipline = type != null ? new Discipline(type) : null;
     }
 
     public String getMedium() {

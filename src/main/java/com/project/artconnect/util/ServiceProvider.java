@@ -3,21 +3,25 @@ package com.project.artconnect.util;
 import com.project.artconnect.dao.ArtistDao;
 import com.project.artconnect.dao.ArtworkDao;
 import com.project.artconnect.dao.CommunityMemberDao;
+import com.project.artconnect.dao.DisciplineDao;
 import com.project.artconnect.dao.ExhibitionDao;
 import com.project.artconnect.dao.GalleryDao;
 import com.project.artconnect.dao.WorkshopDao;
 import com.project.artconnect.persistence.JdbcArtistDao;
 import com.project.artconnect.persistence.JdbcArtworkDao;
 import com.project.artconnect.persistence.JdbcCommunityMemberDao;
+import com.project.artconnect.persistence.JdbcDisciplineDao;
 import com.project.artconnect.persistence.JdbcExhibitionDao;
 import com.project.artconnect.persistence.JdbcGalleryDao;
 import com.project.artconnect.persistence.JdbcWorkshopDao;
 import com.project.artconnect.service.ArtistService;
 import com.project.artconnect.service.ArtworkService;
 import com.project.artconnect.service.CommunityService;
+import com.project.artconnect.service.DisciplineService;
 import com.project.artconnect.service.ExhibitionService;
 import com.project.artconnect.service.GalleryService;
 import com.project.artconnect.service.WorkshopService;
+import com.project.artconnect.service.impl.DisciplineServiceImpl;
 import com.project.artconnect.service.impl.JdbcArtistService;
 import com.project.artconnect.service.impl.JdbcArtworkService;
 import com.project.artconnect.service.impl.JdbcCommunityService;
@@ -39,6 +43,7 @@ public class ServiceProvider {
     private static final ArtistDao artistDao = new JdbcArtistDao();
     private static final ArtworkDao artworkDao = new JdbcArtworkDao();
     private static final CommunityMemberDao communityMemberDao = new JdbcCommunityMemberDao();
+    private static final DisciplineDao disciplineDao = new JdbcDisciplineDao();
     private static final GalleryDao galleryDao = new JdbcGalleryDao();
     private static final ExhibitionDao exhibitionDao = new JdbcExhibitionDao();
     private static final WorkshopDao workshopDao = new JdbcWorkshopDao();
@@ -46,6 +51,7 @@ public class ServiceProvider {
     // Initialize Services (JDBC-backed)
     private static final ArtistService artistService = new JdbcArtistService(artistDao);
     private static final ArtworkService artworkService = new JdbcArtworkService(artworkDao);
+    private static final DisciplineService disciplineService = new DisciplineServiceImpl(disciplineDao);
     private static final GalleryService galleryService = new JdbcGalleryService(galleryDao, exhibitionDao);
     private static final ExhibitionService exhibitionService = new JdbcExhibitionService(exhibitionDao);
     private static final WorkshopService workshopService = new JdbcWorkshopService(workshopDao);
@@ -81,6 +87,10 @@ public class ServiceProvider {
 
     public static ArtworkService getArtworkService() {
         return artworkService;
+    }
+
+    public static DisciplineService getDisciplineService() {
+        return disciplineService;
     }
 
     public static GalleryService getGalleryService() {

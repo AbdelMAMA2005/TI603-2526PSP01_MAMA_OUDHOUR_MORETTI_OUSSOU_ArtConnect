@@ -18,6 +18,7 @@
         <Button fx:id="updateButton" text="Update" onAction="#handleUpdate" styleClass="action-button" />
         <Button fx:id="deleteButton" text="Delete" onAction="#handleDelete" styleClass="danger-button" />
     </HBox>
+    <Label fx:id="statusLabel" text="" wrapText="true" styleClass="status-label" />
     <SplitPane orientation="VERTICAL" VBox.vgrow="ALWAYS">
         <items>
             <VBox spacing="5">

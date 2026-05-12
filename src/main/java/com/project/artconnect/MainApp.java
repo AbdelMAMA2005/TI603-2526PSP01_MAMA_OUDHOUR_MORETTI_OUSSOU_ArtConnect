@@ -17,12 +17,20 @@ import javafx.stage.Stage;
  */
 public class MainApp extends Application {
 
+    // ✅ Déplacer les constantes ici (niveau classe)
+    private static final String RESET = "\u001B[0m";
+    private static final String CYAN = "\u001B[36m";
+    private static final String PURPLE = "\u001B[35m";
+    private static final String BOLD = "\u001B[1m";
+
     @Override
     public void start(Stage stage) throws Exception {
-        // Perform database diagnostics before loading UI
-        System.out.println("\n╔════════════════════════════════════════════════════════╗");
-        System.out.println("║         ArtConnect Pro - Application Starting           ║");
-        System.out.println("╚════════════════════════════════════════════════════════╝\n");
+
+        System.out.println(CYAN + BOLD +
+                "\n╔════════════════════════════════════════════════════════╗");
+        System.out.println("║" + PURPLE + "        ✨ ArtConnect Pro - Application Starting ✨        " + CYAN + "║");
+        System.out.println("╚════════════════════════════════════════════════════════╝"
+                + RESET + "\n");
 
         // Check database connection
         performDatabaseCheck();
@@ -30,9 +38,15 @@ public class MainApp extends Application {
         System.out.println("\n✅ Loading application UI...\n");
 
         // Load login UI first
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/project/artconnect/ui/LoginView.fxml"));
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/com/project/artconnect/ui/LoginView.fxml")
+        );
+
         Scene scene = new Scene(loader.load(), 600, 400);
-        scene.getStylesheets().add(getClass().getResource("/com/project/artconnect/ui/style.css").toExternalForm());
+        scene.getStylesheets().add(
+                getClass().getResource("/com/project/artconnect/ui/style.css").toExternalForm()
+        );
+
         stage.setTitle("ArtConnect Pro - Connexion");
         stage.setScene(scene);
         stage.show();
@@ -57,13 +71,12 @@ public class MainApp extends Application {
             if (conn != null) {
                 System.out.println("✅ Database connection SUCCESS");
 
-                // Verify we can query data
                 try {
                     int count = ServiceProvider.getArtistService().getAllArtists().size();
                     System.out.println("✅ Data query SUCCESS - Retrieved " + count + " artists from database");
 
                     if (count == 0) {
-                        System.out.println("⚠️  WARNING: No artists found in database!");
+                        System.out.println("⚠️ WARNING: No artists found in database!");
                         System.out.println("   → Execute: mysql -u root -p Art_connect < SQL/Insert.sql");
                     }
                 } catch (Exception e) {

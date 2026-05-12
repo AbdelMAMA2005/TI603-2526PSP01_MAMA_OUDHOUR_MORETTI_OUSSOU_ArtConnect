@@ -11,6 +11,7 @@ import java.util.List;
 import com.project.artconnect.dao.ArtworkDao;
 import com.project.artconnect.model.Artist;
 import com.project.artconnect.model.Artwork;
+import com.project.artconnect.model.Discipline;
 import com.project.artconnect.util.ConnectionManager;
 
 /**
@@ -34,9 +35,11 @@ public class JdbcArtworkDao implements ArtworkDao {
         List<Artwork> artworks = new ArrayList<>();
         String query =
             "SELECT aw.id_artwork, aw.title, aw.type, aw.price, aw.status, " +
-            "ar.id_artist, ar.name, ar.city, ar.email, ar.birthYear, ar.is_active " +
+            "ar.id_artist, ar.name, ar.city, ar.email, ar.birthYear, ar.is_active, " +
+            "d.name as discipline_name " +
             "FROM Artwork aw " +
-            "JOIN Artist ar ON aw.id_artist = ar.id_artist";
+            "JOIN Artist ar ON aw.id_artist = ar.id_artist " +
+            "LEFT JOIN Discipline d ON aw.type = d.name";
 
         try (Connection conn = ConnectionManager.getConnection();
                 Statement stmt = conn.createStatement();
@@ -60,18 +63,14 @@ public class JdbcArtworkDao implements ArtworkDao {
     @Override
     public void save(Artwork artwork) {
         if (artwork.getArtist() == null) {
-            System.err.println("Cannot save artwork without an artist.");
-            return;
+            throw new IllegalArgumentException("Impossible d'enregistrer l'œuvre sans artiste. Sélectionnez un artiste.");
         }
 
-        // Step 1 – Resolve id_artist from artist name (internal DB concern)
-        Integer artistId = findArtistIdByName(artwork.getArtist().getName());
+        Integer artistId = findArtistId(artwork.getArtist());
         if (artistId == null) {
-            System.err.println("Artist not found in DB: " + artwork.getArtist().getName());
-            return;
+            throw new IllegalArgumentException("Artiste introuvable en base : " + artwork.getArtist().getName());
         }
 
-        // Step 2 – Insert the artwork
         String insertQuery =
             "INSERT INTO Artwork (id_artist, title, type, price, status) VALUES (?, ?, ?, ?, ?)";
 
@@ -87,10 +86,8 @@ public class JdbcArtworkDao implements ArtworkDao {
                     : Artwork.Status.FOR_SALE.name());
 
             pstmt.executeUpdate();
-            System.out.println("Artwork '" + artwork.getTitle() + "' saved successfully.");
         } catch (SQLException e) {
-            System.err.println("Error saving artwork: " + e.getMessage());
-            e.printStackTrace();
+            throw new RuntimeException("Erreur SQL lors de l'enregistrement de l'œuvre : " + e.getMessage(), e);
         }
     }
 
@@ -155,9 +152,11 @@ public class JdbcArtworkDao implements ArtworkDao {
         List<Artwork> artworks = new ArrayList<>();
         String query =
             "SELECT aw.id_artwork, aw.title, aw.type, aw.price, aw.status, " +
-            "ar.id_artist, ar.name, ar.city, ar.email, ar.birthYear, ar.is_active " +
+            "ar.id_artist, ar.name, ar.city, ar.email, ar.birthYear, ar.is_active, " +
+            "d.name as discipline_name " +
             "FROM Artwork aw " +
             "JOIN Artist ar ON aw.id_artist = ar.id_artist " +
+            "LEFT JOIN Discipline d ON aw.type = d.name " +
             "WHERE ar.name = ?";
 
         try (Connection conn = ConnectionManager.getConnection();
@@ -185,10 +184,13 @@ public class JdbcArtworkDao implements ArtworkDao {
      * Internal helper: resolves id_artist from artist name.
      * IDs stay inside the DAO layer – never exposed on the model.
      */
-    private Integer findArtistIdByName(String name) {
-        String query = "SELECT id_artist FROM Artist WHERE name = ?";
+    private Integer findArtistId(Artist artist) {
+        String name = artist.getName();
+        String email = artist.getContactEmail();
+        String queryByName = "SELECT id_artist FROM Artist WHERE name = ?";
+
         try (Connection conn = ConnectionManager.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement(query)) {
+                PreparedStatement pstmt = conn.prepareStatement(queryByName)) {
 
             pstmt.setString(1, name);
             try (ResultSet rs = pstmt.executeQuery()) {
@@ -196,8 +198,20 @@ public class JdbcArtworkDao implements ArtworkDao {
                     return rs.getInt("id_artist");
                 }
             }
+
+            if (email != null && !email.isBlank()) {
+                String queryByEmail = "SELECT id_artist FROM Artist WHERE email = ?";
+                try (PreparedStatement pstmtEmail = conn.prepareStatement(queryByEmail)) {
+                    pstmtEmail.setString(1, email);
+                    try (ResultSet rsEmail = pstmtEmail.executeQuery()) {
+                        if (rsEmail.next()) {
+                            return rsEmail.getInt("id_artist");
+                        }
+                    }
+                }
+            }
         } catch (SQLException e) {
-            System.err.println("Error resolving artist id for name '" + name + "': " + e.getMessage());
+            throw new RuntimeException("Erreur SQL lors de la résolution de l'artiste : " + e.getMessage(), e);
         }
         return null;
     }
@@ -232,6 +246,12 @@ public class JdbcArtworkDao implements ArtworkDao {
         }
         artist.setActive(rs.getBoolean("is_active"));
         artwork.setArtist(artist);
+
+        // Set discipline if available
+        String disciplineName = rs.getString("discipline_name");
+        if (disciplineName != null) {
+            artwork.setDiscipline(new Discipline(disciplineName));
+        }
 
         return artwork;
     }

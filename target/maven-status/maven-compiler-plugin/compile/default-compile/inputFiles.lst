@@ -12,6 +12,8 @@ C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Artist.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\ArtistService.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\dao\CommunityMemberDao.java
+C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\DisciplineService.java
+C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\impl\DisciplineServiceImpl.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\GalleryService.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Gallery.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Review.java
@@ -22,6 +24,7 @@ C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\ui\CommunityMemberDialog.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\impl\InMemoryArtistService.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\util\ServiceProvider.java
+C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\dao\DisciplineDao.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Workshop.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\ui\ArtistController.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\CommunityService.java
@@ -56,6 +59,7 @@ C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\ArtworkService.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\ui\ExhibitionController.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\service\impl\InMemoryArtworkService.java
+C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\persistence\JdbcDisciplineDao.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Artwork.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Discipline.java
 C:\Users\Adams\Downloads\ArtConnectPro-App\Projet BDD\src\main\java\com\project\artconnect\model\Role.java
