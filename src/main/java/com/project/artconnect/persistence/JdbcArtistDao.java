@@ -29,7 +29,7 @@ public class JdbcArtistDao implements ArtistDao {
     @Override
     public List<Artist> findAll() {
         List<Artist> artists = new ArrayList<>();
-        String query = "SELECT id_artist, name, city, email, birthYear, is_active FROM Artist";
+        String query = "SELECT id_artist, name, bio, city, email, birthYear, is_active FROM Artist";
 
         try (Connection conn = ConnectionManager.getConnection();
                 Statement stmt = conn.createStatement();
@@ -51,20 +51,21 @@ public class JdbcArtistDao implements ArtistDao {
      */
     @Override
     public void save(Artist artist) {
-        String query = "INSERT INTO Artist (name, city, email, birthYear, is_active) VALUES (?, ?, ?, ?, ?)";
+        String query = "INSERT INTO Artist (name, bio, city, email, birthYear, is_active) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = ConnectionManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(query)) {
 
             pstmt.setString(1, artist.getName());
-            pstmt.setString(2, artist.getCity());
-            pstmt.setString(3, artist.getContactEmail());
+            pstmt.setString(2, artist.getBio());
+            pstmt.setString(3, artist.getCity());
+            pstmt.setString(4, artist.getContactEmail());
             if (artist.getBirthYear() != null) {
-                pstmt.setInt(4, artist.getBirthYear());
+                pstmt.setInt(5, artist.getBirthYear());
             } else {
-                pstmt.setNull(4, java.sql.Types.INTEGER);
+                pstmt.setNull(5, java.sql.Types.INTEGER);
             }
-            pstmt.setBoolean(5, artist.isActive());
+            pstmt.setBoolean(6, artist.isActive());
 
             pstmt.executeUpdate();
             System.out.println("Artist '" + artist.getName() + "' saved successfully.");
@@ -80,20 +81,21 @@ public class JdbcArtistDao implements ArtistDao {
      */
     @Override
     public void update(Artist artist) {
-        String query = "UPDATE Artist SET city = ?, email = ?, birthYear = ?, is_active = ? WHERE name = ?";
+        String query = "UPDATE Artist SET bio = ?, city = ?, email = ?, birthYear = ?, is_active = ? WHERE name = ?";
 
         try (Connection conn = ConnectionManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(query)) {
 
-            pstmt.setString(1, artist.getCity());
-            pstmt.setString(2, artist.getContactEmail());
+            pstmt.setString(1, artist.getBio());
+            pstmt.setString(2, artist.getCity());
+            pstmt.setString(3, artist.getContactEmail());
             if (artist.getBirthYear() != null) {
-                pstmt.setInt(3, artist.getBirthYear());
+                pstmt.setInt(4, artist.getBirthYear());
             } else {
-                pstmt.setNull(3, java.sql.Types.INTEGER);
+                pstmt.setNull(4, java.sql.Types.INTEGER);
             }
-            pstmt.setBoolean(4, artist.isActive());
-            pstmt.setString(5, artist.getName());
+            pstmt.setBoolean(5, artist.isActive());
+            pstmt.setString(6, artist.getName());
 
             int rowsAffected = pstmt.executeUpdate();
             if (rowsAffected > 0) {
@@ -137,7 +139,7 @@ public class JdbcArtistDao implements ArtistDao {
     @Override
     public List<Artist> findByCity(String city) {
         List<Artist> artists = new ArrayList<>();
-        String query = "SELECT id_artist, name, city, email, birthYear, is_active FROM Artist WHERE city = ?";
+        String query = "SELECT id_artist, name, bio, city, email, birthYear, is_active FROM Artist WHERE city = ?";
 
         try (Connection conn = ConnectionManager.getConnection();
                 PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -165,6 +167,7 @@ public class JdbcArtistDao implements ArtistDao {
         Artist artist = new Artist();
         int idArtist = rs.getInt("id_artist");
         artist.setName(rs.getString("name"));
+        artist.setBio(rs.getString("bio"));
         artist.setCity(rs.getString("city"));
         artist.setContactEmail(rs.getString("email"));
         int birthYear = rs.getInt("birthYear");
@@ -230,7 +233,7 @@ public class JdbcArtistDao implements ArtistDao {
             return findAll();
         }
         List<Artist> artists = new ArrayList<>();
-        String query = "SELECT a.id_artist, a.name, a.city, a.email, a.birthYear, a.is_active "
+        String query = "SELECT a.id_artist, a.name, a.bio, a.city, a.email, a.birthYear, a.is_active "
                 + "FROM Artist a "
                 + "JOIN Artist_Discipline ad ON a.id_artist = ad.id_artist "
                 + "JOIN Discipline d ON ad.id_discipline = d.id_discipline "

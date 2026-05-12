@@ -10,30 +10,37 @@
             <MenuItem text="Exit" onAction="#handleExit"/>
         </Menu>
         <Menu text="Help">
-            <MenuItem text="About"/>
+            <MenuItem text="About" onAction="#handleAbout"/>
         </Menu>
     </MenuBar>
     
+    <HBox spacing="10.0" alignment="CENTER_LEFT" style="-fx-padding: 10; -fx-background-color: #f4f4f4;">
+        <Label fx:id="connectedAsLabel" text="Connecté en tant que : -" style="-fx-font-weight: bold;" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Label fx:id="modeLabel" text="Mode: MEMBER" style="-fx-font-weight: bold;" />
+        <Button text="Déconnexion" onAction="#handleLogout" />
+    </HBox>
+
     <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
-        <Tab text="Discover">
+        <Tab fx:id="discoverTab" text="Discover">
             <fx:include source="DiscoverTab.fxml"/>
         </Tab>
-        <Tab text="Artists">
+        <Tab fx:id="artistsTab" text="Artists">
             <fx:include source="ArtistsTab.fxml"/>
         </Tab>
-        <Tab text="Artworks">
+        <Tab fx:id="artworksTab" text="Artworks">
             <fx:include source="ArtworksTab.fxml"/>
         </Tab>
-        <Tab text="Galleries">
+        <Tab fx:id="galleriesTab" text="Galleries">
             <fx:include source="GalleriesTab.fxml"/>
         </Tab>
-        <Tab text="Exhibitions">
+        <Tab fx:id="exhibitionsTab" text="Exhibitions">
             <fx:include source="ExhibitionsTab.fxml"/>
         </Tab>
-        <Tab text="Workshops">
+        <Tab fx:id="workshopsTab" text="Workshops">
             <fx:include source="WorkshopsTab.fxml"/>
         </Tab>
-        <Tab text="Community">
+        <Tab fx:id="communityTab" text="Community">
             <fx:include source="CommunityTab.fxml"/>
         </Tab>
     </TabPane>

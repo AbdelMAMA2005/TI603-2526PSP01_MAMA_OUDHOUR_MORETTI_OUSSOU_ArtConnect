@@ -1,13 +1,21 @@
 package com.project.artconnect.ui;
 
-import com.project.artconnect.model.Artist;
-import com.project.artconnect.model.Workshop;
-import javafx.geometry.Insets;
-import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+
+import com.project.artconnect.model.Artist;
+import com.project.artconnect.model.Workshop;
+
+import javafx.geometry.Insets;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 
 public class WorkshopDialog extends Dialog<Workshop> {
 
@@ -33,6 +41,12 @@ public class WorkshopDialog extends Dialog<Workshop> {
         ComboBox<Artist> instructorCombo = new ComboBox<>();
         instructorCombo.getItems().addAll(allArtists);
         instructorCombo.setPromptText("Sélectionner l'instructeur");
+
+        // If only one artist, select it and disable
+        if (allArtists.size() == 1) {
+            instructorCombo.setValue(allArtists.get(0));
+            instructorCombo.setDisable(true);
+        }
 
         TextField priceField = new TextField();
         priceField.setPromptText("Prix");

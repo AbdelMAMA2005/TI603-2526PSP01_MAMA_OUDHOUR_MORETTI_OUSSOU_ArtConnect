@@ -40,3 +40,27 @@ SELECT
     startDate AS Start_Date, 
     id_gallery
 FROM Exhibition;
+
+-- Vues d'interface par rôle
+CREATE OR REPLACE VIEW View_Role_Admin AS
+SELECT 'ADMIN' AS role, 'Discover' AS tab_name
+UNION ALL SELECT 'ADMIN', 'Artists'
+UNION ALL SELECT 'ADMIN', 'Artworks'
+UNION ALL SELECT 'ADMIN', 'Galleries'
+UNION ALL SELECT 'ADMIN', 'Exhibitions'
+UNION ALL SELECT 'ADMIN', 'Workshops'
+UNION ALL SELECT 'ADMIN', 'Community';
+
+CREATE OR REPLACE VIEW View_Role_Artist AS
+SELECT 'ARTIST' AS role, 'Discover' AS tab_name
+UNION ALL SELECT 'ARTIST', 'Artists'
+UNION ALL SELECT 'ARTIST', 'Artworks'
+UNION ALL SELECT 'ARTIST', 'Exhibitions'
+UNION ALL SELECT 'ARTIST', 'Workshops';
+
+CREATE OR REPLACE VIEW View_Role_Member AS
+SELECT 'MEMBER' AS role, 'Discover' AS tab_name
+UNION ALL SELECT 'MEMBER', 'Artworks'
+UNION ALL SELECT 'MEMBER', 'Galleries'
+UNION ALL SELECT 'MEMBER', 'Exhibitions'
+UNION ALL SELECT 'MEMBER', 'Community';

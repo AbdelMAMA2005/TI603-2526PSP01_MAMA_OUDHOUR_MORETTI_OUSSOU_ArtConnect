@@ -1,11 +1,19 @@
 package com.project.artconnect.ui;
 
 import com.project.artconnect.model.CommunityMember;
+import com.project.artconnect.model.User;
 import com.project.artconnect.service.CommunityService;
+import com.project.artconnect.util.PermissionUtil;
 import com.project.artconnect.util.ServiceProvider;
+import com.project.artconnect.util.SessionManager;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 public class CommunityController {
@@ -45,6 +53,11 @@ public class CommunityController {
 
     @FXML
     private void handleAdd() {
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null || !PermissionUtil.canManageUsers(currentUser.getRole())) {
+            showPermissionDeniedAlert();
+            return;
+        }
         CommunityMemberDialog dialog = new CommunityMemberDialog(null);
         dialog.showAndWait().ifPresent(newMember -> {
             communityService.saveMember(newMember);
@@ -54,6 +67,11 @@ public class CommunityController {
 
     @FXML
     private void handleUpdate() {
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null || !PermissionUtil.canManageUsers(currentUser.getRole())) {
+            showPermissionDeniedAlert();
+            return;
+        }
         CommunityMember selected = memberTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             CommunityMemberDialog dialog = new CommunityMemberDialog(selected);
@@ -74,9 +92,22 @@ public class CommunityController {
         alert.showAndWait();
     }
 
+    private void showPermissionDeniedAlert() {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Permission refusée");
+        alert.setHeaderText(null);
+        alert.setContentText("Vous n'avez pas les permissions nécessaires pour effectuer cette action.");
+        alert.showAndWait();
+    }
+
 
     @FXML
     private void handleDelete() {
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null || !PermissionUtil.canDelete(currentUser.getRole())) {
+            showPermissionDeniedAlert();
+            return;
+        }
         CommunityMember selected = memberTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);

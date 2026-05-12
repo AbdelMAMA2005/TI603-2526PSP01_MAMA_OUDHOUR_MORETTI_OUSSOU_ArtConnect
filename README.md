@@ -1,3 +1,9 @@
+## Membres du groupe
+- Abir Oudhour 
+- Moretti Paul
+- OUSSOU Fémi
+- MAMA Abdel
+
 # ArtConnect Pro - Plateforme locale pour communautés artistiques
 
 ## Vue d'ensemble
@@ -14,11 +20,6 @@ Ce projet est un squelette pédagogique conçu pour pratiquer :
 2. **Persistance de données** : implémentation JDBC pour une base MySQL.
 3. **Interface JavaFX** : utilisation de FXML, TableView et contrôleurs.
 
-## Membres du groupe
-- Abir Oudhour 
-- Moretti Paul
-- OUSSOU Fémi
-- MAMA Abdel
 
 ## Structure du projet
 - `com.project.artconnect.MainApp` : point d'entrée de l'application.

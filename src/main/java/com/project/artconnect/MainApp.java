@@ -29,11 +29,11 @@ public class MainApp extends Application {
 
         System.out.println("\n✅ Loading application UI...\n");
 
-        // Load main UI
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/project/artconnect/ui/MainView.fxml"));
-        Scene scene = new Scene(loader.load(), 1200, 800);
+        // Load login UI first
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/project/artconnect/ui/LoginView.fxml"));
+        Scene scene = new Scene(loader.load(), 600, 400);
         scene.getStylesheets().add(getClass().getResource("/com/project/artconnect/ui/style.css").toExternalForm());
-        stage.setTitle("ArtConnect Pro - Local Art Community Platform");
+        stage.setTitle("ArtConnect Pro - Connexion");
         stage.setScene(scene);
         stage.show();
     }

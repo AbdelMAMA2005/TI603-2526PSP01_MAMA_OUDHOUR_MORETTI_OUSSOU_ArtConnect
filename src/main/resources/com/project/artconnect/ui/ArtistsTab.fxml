@@ -14,9 +14,9 @@
         <Button text="Search" onAction="#handleSearch" />
         <Button text="Reset" onAction="#handleReset" />
         <Separator orientation="VERTICAL" />
-        <Button text="Add" onAction="#handleAdd" styleClass="action-button" />
-        <Button text="Update" onAction="#handleUpdate" styleClass="action-button" />
-        <Button text="Delete" onAction="#handleDelete" styleClass="danger-button" />
+        <Button fx:id="addButton" text="Add" onAction="#handleAdd" styleClass="action-button" />
+        <Button fx:id="updateButton" text="Update" onAction="#handleUpdate" styleClass="action-button" />
+        <Button fx:id="deleteButton" text="Delete" onAction="#handleDelete" styleClass="danger-button" />
     </HBox>
     <SplitPane orientation="VERTICAL" VBox.vgrow="ALWAYS">
         <items>
@@ -25,11 +25,11 @@
                 <TableView fx:id="artistTable" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="nameColumn" text="Name" prefWidth="150" />
-                        <TableColumn fx:id="bioColumn" text="Bio" prefWidth="250" />
-                        <TableColumn fx:id="cityColumn" text="City" prefWidth="150" />
+                         <TableColumn fx:id="bioColumn" text="Bio" prefWidth="500" />
+                        <TableColumn fx:id="cityColumn" text="City" prefWidth="100" />
                         <TableColumn fx:id="emailColumn" text="Email" prefWidth="150" />
                         <TableColumn fx:id="yearColumn" text="Birth Year" prefWidth="100" />
-                        <TableColumn fx:id="disciplinesColumn" text="Disciplines" prefWidth="250" />
+                        <TableColumn fx:id="disciplinesColumn" text="Disciplines" prefWidth="200" />
                     </columns>
                 </TableView>
             </VBox>

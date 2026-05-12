@@ -1,17 +1,29 @@
 package com.project.artconnect.ui;
 
+import java.util.stream.Collectors;
+
 import com.project.artconnect.model.Artist;
 import com.project.artconnect.model.Artwork;
 import com.project.artconnect.model.Discipline;
+import com.project.artconnect.model.Role;
+import com.project.artconnect.model.User;
 import com.project.artconnect.service.ArtistService;
 import com.project.artconnect.service.ArtworkService;
+import com.project.artconnect.util.PermissionUtil;
 import com.project.artconnect.util.ServiceProvider;
+import com.project.artconnect.util.SessionManager;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-
-import java.util.stream.Collectors;
 
 public class ArtistController {
     @FXML
@@ -32,6 +44,13 @@ public class ArtistController {
     private TextField searchField;
     @FXML
     private ComboBox<String> disciplineFilter;
+    
+    @FXML
+    private Button addButton;
+    @FXML
+    private Button updateButton;
+    @FXML
+    private Button deleteButton;
     
     @FXML
     private Label artworksLabel;
@@ -86,6 +105,19 @@ public class ArtistController {
         disciplineFilter.setValue("All");
 
         refreshTable();
+
+        // Disable buttons based on permissions
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser != null) {
+            Role role = currentUser.getRole();
+            addButton.setDisable(!PermissionUtil.canManageUsers(role));
+            updateButton.setDisable(!PermissionUtil.canManageUsers(role)); // Disable update for ARTIST
+            deleteButton.setDisable(!PermissionUtil.canDelete(role));
+        } else {
+            addButton.setDisable(true);
+            updateButton.setDisable(true);
+            deleteButton.setDisable(true);
+        }
     }
 
     private void updateArtworksForArtist(Artist artist) {
@@ -113,6 +145,11 @@ public class ArtistController {
 
     @FXML
     private void handleAdd() {
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null || !PermissionUtil.canManageUsers(currentUser.getRole())) {
+            showPermissionDeniedAlert();
+            return;
+        }
         ArtistDialog dialog = new ArtistDialog(null, artistService.getAllDisciplines());
         dialog.showAndWait().ifPresent(newArtist -> {
             artistService.createArtist(newArtist);
@@ -122,6 +159,11 @@ public class ArtistController {
 
     @FXML
     private void handleUpdate() {
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null || !PermissionUtil.canViewAllArtists(currentUser.getRole())) {
+            showPermissionDeniedAlert();
+            return;
+        }
         Artist selected = artistTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             ArtistDialog dialog = new ArtistDialog(selected, artistService.getAllDisciplines());
@@ -143,8 +185,21 @@ public class ArtistController {
         alert.showAndWait();
     }
 
+    private void showPermissionDeniedAlert() {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Permission refusée");
+        alert.setHeaderText(null);
+        alert.setContentText("Vous n'avez pas les permissions nécessaires pour effectuer cette action.");
+        alert.showAndWait();
+    }
+
     @FXML
     private void handleDelete() {
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null || !PermissionUtil.canDelete(currentUser.getRole())) {
+            showPermissionDeniedAlert();
+            return;
+        }
 
         Artist selected = artistTable.getSelectionModel().getSelectedItem();
         if (selected != null) {

@@ -1,35 +1,117 @@
--- Database Setup Script for ArtConnect Pro
--- Target: MySQL 8.0+
-
-CREATE DATABASE IF NOT EXISTS ArtConnect;
+DROP DATABASE IF EXISTS ArtConnect;
+CREATE DATABASE ArtConnect;
 USE ArtConnect;
 
--- 1. Gallery Table
-CREATE TABLE IF NOT EXISTS Gallery (
+-- ========================
+-- 0. USER
+-- ========================
+CREATE TABLE User (
+    id_user INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('ADMIN', 'ARTIST', 'MEMBER') DEFAULT 'MEMBER',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_login TIMESTAMP NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    CONSTRAINT chk_email_user CHECK (email LIKE '%@%')
+);
+
+-- ========================
+-- 1. GALLERY
+-- ========================
+CREATE TABLE Gallery (
     id_gallery INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     localisation VARCHAR(255),
     rating FLOAT CHECK (rating >= 0 AND rating <= 5)
 );
 
--- 2. Artist Table
-CREATE TABLE IF NOT EXISTS Artist (
+-- ========================
+-- 2. ARTIST (LIÉ À USER)
+-- ========================
+CREATE TABLE Artist (
     id_artist INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     city VARCHAR(255),
     email VARCHAR(255),
+    bio TEXT,
     birthYear INT,
     is_active BOOLEAN DEFAULT TRUE,
-    CONSTRAINT chk_email CHECK (email LIKE '%@%')
+
+    id_user INT NOT NULL UNIQUE,
+
+    CONSTRAINT chk_email CHECK (email LIKE '%@%'),
+
+    FOREIGN KEY (id_user)
+        REFERENCES User(id_user)
+        ON DELETE CASCADE
 );
 
--- 2b. Discipline Table
+-- ========================
+--  TRIGGER : VÉRIFIER ROLE = ARTIST
+-- ========================
+
+DELIMITER $$
+
+CREATE TRIGGER check_user_role_before_insert_artist
+BEFORE INSERT ON Artist
+FOR EACH ROW
+BEGIN
+    DECLARE user_role VARCHAR(20);
+
+    -- récupérer le rôle du user
+    SELECT role INTO user_role
+    FROM User
+    WHERE id_user = NEW.id_user;
+
+    -- vérifier qu'il existe
+    IF user_role IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Erreur : User inexistant.';
+    END IF;
+
+    -- vérifier que c'est bien un ARTIST
+    IF user_role != 'ARTIST' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Erreur : Le user doit être de rôle ARTIST.';
+    END IF;
+END$$
+
+-- ========================
+-- TRIGGER UPDATE
+-- ========================
+CREATE TRIGGER check_user_role_before_update_artist
+BEFORE UPDATE ON Artist
+FOR EACH ROW
+BEGIN
+    DECLARE user_role VARCHAR(20);
+
+    SELECT role INTO user_role
+    FROM User
+    WHERE id_user = NEW.id_user;
+
+    IF user_role != 'ARTIST' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Erreur : Le user doit être de rôle ARTIST.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+
+-- ========================
+-- 2b. DISCIPLINE
+-- ========================
 CREATE TABLE IF NOT EXISTS Discipline (
     id_discipline INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
 );
 
--- 2c. Artist_Discipline (junction table N:N)
+-- ========================
+-- 2c. ARTIST_DISCIPLINE
+-- ========================
 CREATE TABLE IF NOT EXISTS Artist_Discipline (
     id_artist INT NOT NULL,
     id_discipline INT NOT NULL,
@@ -38,7 +120,9 @@ CREATE TABLE IF NOT EXISTS Artist_Discipline (
     FOREIGN KEY (id_discipline) REFERENCES Discipline(id_discipline) ON DELETE CASCADE
 );
 
--- 3. Exhibition Table
+-- ========================
+-- 3. EXHIBITION
+-- ========================
 CREATE TABLE IF NOT EXISTS Exhibition (
     id_exhibition INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
@@ -48,7 +132,9 @@ CREATE TABLE IF NOT EXISTS Exhibition (
     FOREIGN KEY (id_gallery) REFERENCES Gallery(id_gallery) ON DELETE SET NULL
 );
 
--- 4. Artwork Table
+-- ========================
+-- 4. ARTWORK
+-- ========================
 CREATE TABLE IF NOT EXISTS Artwork (
     id_artwork INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
@@ -61,7 +147,9 @@ CREATE TABLE IF NOT EXISTS Artwork (
     FOREIGN KEY (id_exhibition) REFERENCES Exhibition(id_exhibition) ON DELETE SET NULL
 );
 
--- 5. Workshop Table
+-- ========================
+-- 5. WORKSHOP
+-- ========================
 CREATE TABLE IF NOT EXISTS Workshop (
     id_workshop INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
@@ -73,15 +161,23 @@ CREATE TABLE IF NOT EXISTS Workshop (
     FOREIGN KEY (id_gallery) REFERENCES Gallery(id_gallery) ON DELETE CASCADE
 );
 
--- 6. Community Member Table
+-- ========================
+-- 6. COMMUNITY
+-- ========================
 CREATE TABLE IF NOT EXISTS Community (
     id_community INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     city VARCHAR(255),
-    email VARCHAR(255) CHECK (email LIKE '%@%')
+    email VARCHAR(255),
+    id_user INT UNIQUE,
+    
+    CONSTRAINT chk_email_comm CHECK (email LIKE '%@%'),
+    FOREIGN KEY (id_user) REFERENCES User(id_user) ON DELETE SET NULL
 );
 
--- 7. Regroupe (junction table N:N)
+-- ========================
+-- 7. REGROUPE
+-- ========================
 CREATE TABLE IF NOT EXISTS Regroupe (
     id_artist INT NOT NULL,
     id_community INT NOT NULL,
@@ -90,7 +186,9 @@ CREATE TABLE IF NOT EXISTS Regroupe (
     FOREIGN KEY (id_community) REFERENCES Community(id_community) ON DELETE CASCADE
 );
 
--- 8. Activity Log Table
+-- ========================
+-- 8. ACTIVITY LOG
+-- ========================
 CREATE TABLE IF NOT EXISTS ActivityLog (
     id_log INT AUTO_INCREMENT PRIMARY KEY,
     entity_type VARCHAR(50),
@@ -99,55 +197,13 @@ CREATE TABLE IF NOT EXISTS ActivityLog (
     action_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ---------------------------------------------------------
--- TRIGGERS
--- ---------------------------------------------------------
-
-DELIMITER //
-
--- Trigger to log artwork status changes
-CREATE TRIGGER after_artwork_update
-AFTER UPDATE ON Artwork
-FOR EACH ROW
-BEGIN
-    IF OLD.status <> NEW.status THEN
-        INSERT INTO ActivityLog (entity_type, entity_id, action)
-        VALUES ('Artwork', NEW.id_artwork, CONCAT('Status changed from ', OLD.status, ' to ', NEW.status));
-    END IF;
-END //
-
--- Trigger to validate artist birth year
-CREATE TRIGGER before_artist_insert
-BEFORE INSERT ON Artist
-FOR EACH ROW
-BEGIN
-    IF NEW.birthYear > YEAR(CURDATE()) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Birth year cannot be in the future';
-    END IF;
-END //
-
-DELIMITER ;
-
--- ---------------------------------------------------------
--- PROCEDURES
--- ---------------------------------------------------------
-
-DELIMITER //
-
--- Procedure to sell an artwork
-CREATE PROCEDURE sp_SellArtwork(IN p_artwork_id INT)
-BEGIN
-    UPDATE Artwork SET status = 'SOLD' WHERE id_artwork = p_artwork_id;
-END //
-
--- Procedure to get artist statistics
-CREATE PROCEDURE sp_GetArtistStats(IN p_artist_id INT, OUT p_artwork_count INT, OUT p_total_value DECIMAL(10,2))
-BEGIN
-    SELECT COUNT(*), SUM(price) 
-    INTO p_artwork_count, p_total_value
-    FROM Artwork 
-    WHERE id_artist = p_artist_id;
-END //
-
-DELIMITER ;
-
+-- ========================
+-- 9. LOGIN HISTORY (OPTIONNEL)
+-- ========================
+CREATE TABLE IF NOT EXISTS LoginHistory (
+    id_login INT AUTO_INCREMENT PRIMARY KEY,
+    id_user INT,
+    login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    ip_address VARCHAR(50),
+    FOREIGN KEY (id_user) REFERENCES User(id_user) ON DELETE CASCADE
+);

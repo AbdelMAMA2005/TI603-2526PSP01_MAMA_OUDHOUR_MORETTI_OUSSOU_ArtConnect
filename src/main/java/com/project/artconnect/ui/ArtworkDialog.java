@@ -34,6 +34,12 @@ public class ArtworkDialog extends Dialog<Artwork> {
         artistCombo.getItems().addAll(allArtists);
         artistCombo.setPromptText("Sélectionner l'artiste");
 
+        // If only one artist, select it and disable
+        if (allArtists.size() == 1) {
+            artistCombo.setValue(allArtists.get(0));
+            artistCombo.setDisable(true);
+        }
+
         ComboBox<Artwork.Status> statusCombo = new ComboBox<>();
         statusCombo.getItems().addAll(Artwork.Status.values());
         statusCombo.setValue(Artwork.Status.FOR_SALE);
