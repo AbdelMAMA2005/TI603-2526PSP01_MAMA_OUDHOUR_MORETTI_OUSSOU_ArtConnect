@@ -16,6 +16,7 @@ import com.project.artconnect.util.SessionManager;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -40,6 +41,12 @@ public class ArtworkController {
     private TextField searchField;
     @FXML
     private Label statusLabel;
+    @FXML
+    private Button addButton;
+    @FXML
+    private Button updateButton;
+    @FXML
+    private Button deleteButton;
 
     private final ArtworkService artworkService = ServiceProvider.getArtworkService();
     private DisciplineService disciplineService = ServiceProvider.getDisciplineService();
@@ -54,6 +61,19 @@ public class ArtworkController {
         typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
         priceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
         statusColumn.setCellValueFactory(new PropertyValueFactory<>("status"));
+
+        // Disable buttons based on permissions
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser != null) {
+            Role role = currentUser.getRole();
+            addButton.setDisable(!PermissionUtil.canEditArtwork(role));
+            updateButton.setDisable(!PermissionUtil.canEditArtwork(role));
+            deleteButton.setDisable(role != Role.ADMIN && role != Role.ARTIST);
+        } else {
+            addButton.setDisable(true);
+            updateButton.setDisable(true);
+            deleteButton.setDisable(true);
+        }
 
         refreshTable();
     }
@@ -122,7 +142,9 @@ public class ArtworkController {
         Artwork selected = artworkTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             List<Artist> availableArtists = getAvailableArtistsForUser(currentUser);
-            if (availableArtists.contains(selected.getArtist()) || currentUser.getRole() == Role.ADMIN) {
+            // For artists, allow editing their own artworks (those they can see)
+            // For admins, allow editing any artwork
+            if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.ARTIST) {
                 List<Discipline> allDisciplines = disciplineService.getAllDisciplines();
                 ArtworkDialog dialog = new ArtworkDialog(selected, availableArtists, allDisciplines);
                 dialog.showAndWait().ifPresent(updatedArtwork -> {
@@ -174,7 +196,12 @@ public class ArtworkController {
     @FXML
     private void handleDelete() {
         User currentUser = SessionManager.getCurrentUser();
-        if (currentUser == null || !PermissionUtil.canDelete(currentUser.getRole())) {
+        if (currentUser == null) {
+            showPermissionDeniedAlert();
+            return;
+        }
+        // Allow admins to delete any artwork, artists to delete their own artworks
+        if (currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.ARTIST) {
             showPermissionDeniedAlert();
             return;
         }
